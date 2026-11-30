@@ -16,6 +16,7 @@ from model import GPT, GPTConfig
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out_dir", default="out")
+    p.add_argument("--ckpt", default="ckpt.pt", help="ckpt.pt = best val loss, ckpt_last.pt = final step")
     p.add_argument("--prompt", default="\n")
     p.add_argument("--tokens", type=int, default=500)
     p.add_argument("--temperature", type=float, default=0.8, help="lower = safer, higher = wilder")
@@ -27,13 +28,15 @@ def main():
         torch.manual_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    ckpt = torch.load(os.path.join(args.out_dir, "ckpt.pt"), map_location=device)
+    ckpt = torch.load(os.path.join(args.out_dir, args.ckpt), map_location=device)
     with open(os.path.join(args.out_dir, "vocab.json"), encoding="utf-8") as f:
         chars = json.load(f)
     stoi = {ch: i for i, ch in enumerate(chars)}
 
     model = GPT(GPTConfig(**ckpt["config"])).to(device)
     model.load_state_dict(ckpt["model"])
+    if "step" in ckpt:
+        print(f"[loaded {args.ckpt}: step {ckpt['step']}, val loss {ckpt['val_loss']:.3f}]")
     model.eval()
 
     unknown = [c for c in args.prompt if c not in stoi]

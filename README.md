@@ -35,7 +35,8 @@ Any explicit flag overrides the preset, e.g. `--batch_size 64` if you have VRAM 
 
 - Char vocab built from the corpus (`sorted(set(text))`), saved to `out/vocab.json`; 90/10 train/val split
 - Random contiguous windows per batch, AdamW (wd 0.1), cosine LR decay, grad clipping at 1.0
-- Eval + checkpoint every `--eval_interval` steps (`out/ckpt.pt` holds `state_dict` and the config dict)
+- Eval every `--eval_interval` steps. `out/ckpt.pt` is the checkpoint with the **best val loss** so far; `out/ckpt_last.pt` is the most recent one. Both hold `state_dict`, config, step and val loss
+- `generate.py` loads the best checkpoint by default; use `--ckpt ckpt_last.pt` for the final one
 
 - Mixed precision via `torch.autocast` on CUDA; peak GPU memory printed at the end
 

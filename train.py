@@ -123,19 +123,31 @@ def main():
         model.train()
         return out
 
-    def save():
-        os.makedirs(args.out_dir, exist_ok=True)
-        torch.save({"model": model.state_dict(), "config": cfg.__dict__}, os.path.join(args.out_dir, "ckpt.pt"))
-        with open(os.path.join(args.out_dir, "vocab.json"), "w", encoding="utf-8") as f:
-            json.dump(chars, f)
+    os.makedirs(args.out_dir, exist_ok=True)
+    with open(os.path.join(args.out_dir, "vocab.json"), "w", encoding="utf-8") as f:
+        json.dump(chars, f)
+
+    def save(name, step, val_loss):
+        torch.save(
+            {"model": model.state_dict(), "config": cfg.__dict__, "step": step, "val_loss": val_loss},
+            os.path.join(args.out_dir, name),
+        )
 
     # --- Training loop ---
     t0 = time.time()
+    best_val, best_step = float("inf"), None
     for it in range(args.max_iters + 1):
         if it % args.eval_interval == 0 or it == args.max_iters:
             losses = estimate_loss()
-            print(f"step {it:5d} | train loss {losses['train']:.3f} | val loss {losses['val']:.3f} | {time.time() - t0:.0f}s")
-            save()
+            is_best = losses["val"] < best_val
+            print(
+                f"step {it:5d} | train loss {losses['train']:.3f} | val loss {losses['val']:.3f} | "
+                f"{time.time() - t0:.0f}s{'  *best' if is_best else ''}"
+            )
+            save("ckpt_last.pt", it, losses["val"])
+            if is_best:
+                best_val, best_step = losses["val"], it
+                save("ckpt.pt", it, best_val)
         if it == args.max_iters:
             break
         x, y = get_batch("train")
@@ -151,7 +163,8 @@ def main():
 
     if device == "cuda":
         print(f"Peak GPU memory: {torch.cuda.max_memory_allocated() / 2**20:.0f} MiB")
-    print(f"Done. Checkpoint saved to {args.out_dir}/ckpt.pt. Try: python generate.py")
+    print(f"Best val loss {best_val:.3f} at step {best_step}, saved to {args.out_dir}/ckpt.pt (latest: ckpt_last.pt).")
+    print("Try: python generate.py")
 
 
 if __name__ == "__main__":
