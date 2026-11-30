@@ -17,7 +17,7 @@ nvidia-smi          # should list "NVIDIA GeForce RTX 2050"
 ```
 
 ### 2. Get the code
-Download these files from the project's Library (folder `alsa-as1`) into a new folder, e.g. `D:\Doc\Projects\alsa-as1`:
+Clone this repo, or download these files into a new folder, e.g. `D:\Doc\Projects\alsa-as1`:
 `model.py`, `train.py`, `generate.py`, `README.md`, `ROADMAP.md`, `LICENSE`, `requirements.txt`, `.gitignore`
 
 > `.gitignore` starts with a dot, so Windows may hide it. If it doesn't download, create it in the folder with these lines:
@@ -42,7 +42,7 @@ You want `True` and `NVIDIA GeForce RTX 2050`. If it says `False`, you installed
 ```powershell
 python train.py
 ```
-It downloads Tiny Shakespeare, picks the `gpu4gb` preset, and prints loss every 250 steps. It ends with `Peak GPU memory: ... MiB`. **Send that line and the last loss line back in the thread** so the preset can be tuned.
+It downloads Tiny Shakespeare, picks the `gpu4gb` preset, and prints loss every 250 steps. It ends with `Peak GPU memory: ... MiB`. Use it to tune `--batch_size` for your GPU.
 
 Useful variants:
 ```powershell

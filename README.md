@@ -46,6 +46,21 @@ Main flags: `--preset`, `--data`, `--max_iters`, `--batch_size`, `--block_size`,
 **RTX 2050 laptop (4 GB), `gpu4gb` preset, 5000 steps:** 671 s (~11 min), peak GPU memory 917 MiB, final train loss 1.025 / val loss 1.466.
 The train/val gap means the 10.7M-param model is starting to memorise the 1 MB corpus, so more data (stage 2) helps more than a bigger model here.
 
+Sample (`python generate.py --prompt "ROMEO:" --tokens 400`):
+
+```
+ROMEO:
+That the dear broke mine honour off:
+Come, dear Juliet by the loss to grant
+The reservation of the heavens of majesty
+Disproportion with the two bain of it fools,
+The disgracious country in the vantage of war:
+And stay to the sacrament of blood of thy sire,
+Jove to a happy present power: I would have you done
+To be right by the heaven of the gods.
+Where is the court, time our deeds consent,
+```
+
 With the `cpu` preset on a 4-core CPU, 600 steps took 131 s and val loss went 4.23 to 2.26 (so the 3000-step default is about 11 minutes on that machine). Sample at that point:
 
 ```
